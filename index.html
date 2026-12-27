@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conta de Valorant à Venda</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --accent: #ff4655;
+      --text: #f2f2f2;
+      --muted: #9aa0ad;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      text-align: center;
+      padding: 56px 20px 40px;
+      background: linear-gradient(180deg, #1a0d10 0%, var(--bg) 100%);
+      border-bottom: 1px solid #222634;
+    }
+    header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 18px; }
+    .price {
+      display: inline-block;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      padding: 10px 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(255, 70, 85, 0.35);
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 60px; }
+    section { margin-bottom: 48px; }
+    h2 { font-size: 1.5rem; margin-bottom: 16px; }
+    .descricao { color: var(--muted); font-size: 1.05rem; }
+    .aviso { color: var(--muted); font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .skin {
+      background: var(--card);
+      border: 1px solid #252a37;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .skin:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .skin .foto {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b0d13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .skin img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .skin p { padding: 12px 14px; font-weight: 600; font-size: 0.95rem; }
+    .contato {
+      background: var(--card);
+      border: 1px solid #252a37;
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .contato-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #252a37;
+    }
+    .contato-item:last-child { border-bottom: none; }
+    .contato-item span { color: var(--muted); }
+    .contato-item strong { font-size: 1.05rem; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px;
+      border-top: 1px solid #222634;
+    }
+
+    /* ---------- Carrossel (visualização ampliada) ---------- */
+    .visualizador {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .visualizador.aberto { display: flex; }
+    .visualizador .palco {
+      position: relative;
+      width: min(1100px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .visualizador img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 10px;
+      user-select: none;
+    }
+    .visualizador .legenda {
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .visualizador .contador {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .visualizador .seta,
+    .visualizador .fechar {
+      position: absolute;
+      background: rgba(24, 27, 36, 0.9);
+      color: #fff;
+      border: 1px solid #333a4d;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .visualizador .seta:hover,
+    .visualizador .fechar:hover { border-color: var(--accent); }
+    .visualizador .seta.anterior { left: -8px; top: 38%; }
+    .visualizador .seta.proxima { right: -8px; top: 38%; }
+    .visualizador .fechar { top: -8px; right: -8px; }
+    @media (max-width: 700px) {
+      .visualizador .seta.anterior { left: 4px; }
+      .visualizador .seta.proxima { right: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Conta de Valorant à Venda</h1>
+    <div class="price">R$ 300,00</div>
+  </header>
+
+  <main>
+
+    <section>
+      <h2>Sobre a conta</h2>
+      <p class="descricao">
+        Conta com as skins listadas abaixo. Interessados podem entrar em contato pelos meios indicados no final da página.
+      </p>
+    </section>
+
+    <section>
+      <h2>Skins da conta</h2>
+      <div id="skins" class="grid"></div>
+      <p id="aviso" class="aviso"></p>
+    </section>
+
+    <section>
+      <h2>Entre em contato</h2>
+      <div class="contato">
+        <div class="contato-item">
+          <div>
+            <span>Instagram</span><br>
+            <strong>@oo.matth</strong>
+          </div>
+          <a class="btn" href="https://instagram.com/oo.matth" target="_blank" rel="noopener">Abrir Instagram</a>
+        </div>
+        <div class="contato-item">
+          <div>
+            <span>Discord</span><br>
+            <strong id="discord-user">suetam.c</strong>
+          </div>
+          <button class="btn" id="copiar">Copiar usuário</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>© Conta de Valorant à venda</footer>
+
+  <!-- Visualizador ampliado (carrossel) -->
+  <div id="visualizador" class="visualizador" aria-hidden="true">
+    <div class="palco">
+      <button class="fechar" id="fechar" aria-label="Fechar">✕</button>
+      <button class="seta anterior" id="anterior" aria-label="Anterior">‹</button>
+      <img id="imagem-ampliada" src="" alt="">
+      <button class="seta proxima" id="proxima" aria-label="Próxima">›</button>
+      <div class="legenda" id="legenda-ampliada"></div>
+      <div class="contador" id="contador"></div>
+    </div>
+  </div>
+
+  <!-- lista.js é gerado pelo gerar-lista.js a partir da pasta images.png -->
+  <script src="lista.js"></script>
+  <script>
+    const PASTA_IMAGENS = "images.png";
+
+    let indiceAtual = 0;
+
+    const visualizador = document.getElementById("visualizador");
+    const imagemAmpliada = document.getElementById("imagem-ampliada");
+    const legendaAmpliada = document.getElementById("legenda-ampliada");
+    const contador = document.getElementById("contador");
+
+    function caminhoDaImagem(skin) {
+      return PASTA_IMAGENS + "/" + encodeURIComponent(skin.arquivo);
+    }
+
+    function mostrarSkin(indice) {
+      const total = SKINS.length;
+      indiceAtual = (indice + total) % total;
+      const skin = SKINS[indiceAtual];
+      imagemAmpliada.src = caminhoDaImagem(skin);
+      imagemAmpliada.alt = skin.nome;
+      legendaAmpliada.textContent = skin.nome;
+      contador.textContent = (indiceAtual + 1) + " / " + total;
+    }
+
+    function abrirVisualizador(indice) {
+      mostrarSkin(indice);
+      visualizador.classList.add("aberto");
+      visualizador.setAttribute("aria-hidden", "false");
+    }
+
+    function fecharVisualizador() {
+      visualizador.classList.remove("aberto");
+      visualizador.setAttribute("aria-hidden", "true");
+      imagemAmpliada.src = "";
+    }
+
+    function proximaSkin() { mostrarSkin(indiceAtual + 1); }
+    function skinAnterior() { mostrarSkin(indiceAtual - 1); }
+
+    document.getElementById("fechar").addEventListener("click", fecharVisualizador);
+    document.getElementById("proxima").addEventListener("click", proximaSkin);
+    document.getElementById("anterior").addEventListener("click", skinAnterior);
+
+    // Clicar no fundo escuro fecha; clicar na imagem ou nas setas não fecha.
+    visualizador.addEventListener("click", function (evento) {
+      if (evento.target === visualizador) fecharVisualizador();
+    });
+
+    // Teclado: setas para passar, Esc para fechar.
+    document.addEventListener("keydown", function (evento) {
+      if (!visualizador.classList.contains("aberto")) return;
+      if (evento.key === "ArrowRight") proximaSkin();
+      if (evento.key === "ArrowLeft") skinAnterior();
+      if (evento.key === "Escape") fecharVisualizador();
+    });
+
+    // Celular: deslizar o dedo para o lado passa a skin.
+    let inicioX = null;
+    visualizador.addEventListener("touchstart", function (evento) {
+      inicioX = evento.touches[0].clientX;
+    }, { passive: true });
+    visualizador.addEventListener("touchend", function (evento) {
+      if (inicioX === null) return;
+      const diferenca = evento.changedTouches[0].clientX - inicioX;
+      if (Math.abs(diferenca) > 50) {
+        if (diferenca < 0) proximaSkin();
+        else skinAnterior();
+      }
+      inicioX = null;
+    });
+
+    function desenharSkins() {
+      const grade = document.getElementById("skins");
+      const aviso = document.getElementById("aviso");
+
+      if (typeof SKINS === "undefined") {
+        aviso.textContent = "Lista de skins não encontrada. Rode o gerar-lista.js.";
+        return;
+      }
+      if (SKINS.length === 0) {
+        aviso.textContent = "Nenhuma skin cadastrada ainda.";
+        return;
+      }
+
+      SKINS.forEach(function (skin, indice) {
+        const card = document.createElement("div");
+        card.className = "skin";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.addEventListener("click", function () { abrirVisualizador(indice); });
+        card.addEventListener("keydown", function (evento) {
+          if (evento.key === "Enter") abrirVisualizador(indice);
+        });
+
+        const foto = document.createElement("div");
+        foto.className = "foto";
+
+        const img = document.createElement("img");
+        img.src = caminhoDaImagem(skin);
+        img.alt = skin.nome;
+        img.loading = "lazy";
+
+        foto.appendChild(img);
+
+        const nome = document.createElement("p");
+        nome.textContent = skin.nome;
+
+        card.appendChild(foto);
+        card.appendChild(nome);
+        grade.appendChild(card);
+      });
+    }
+
+    document.getElementById("copiar").addEventListener("click", function () {
+      const usuario = document.getElementById("discord-user").textContent;
+      navigator.clipboard.writeText(usuario).then(function () {
+        const botao = document.getElementById("copiar");
+        botao.textContent = "Copiado!";
+        setTimeout(function () { botao.textContent = "Copiar usuário"; }, 2000);
+      });
+    });
+
+    desenharSkins();
+  </script>
+
+</body>
+</html>
