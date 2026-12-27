@@ -233,7 +233,8 @@
   <!-- lista.js é gerado pelo gerar-lista.js a partir da pasta images.png -->
   <script src="lista.js"></script>
   <script>
-    const PASTA_IMAGENS = "images.png";
+    // Fotos ficam na raiz do repositório, ao lado do index.html (sem pasta).
+    const PASTA_IMAGENS = "";
 
     let indiceAtual = 0;
 
@@ -243,7 +244,8 @@
     const contador = document.getElementById("contador");
 
     function caminhoDaImagem(skin) {
-      return PASTA_IMAGENS + "/" + encodeURIComponent(skin.arquivo);
+      const prefixo = PASTA_IMAGENS ? PASTA_IMAGENS + "/" : "";
+      return prefixo + encodeURIComponent(skin.arquivo);
     }
 
     function mostrarSkin(indice) {
